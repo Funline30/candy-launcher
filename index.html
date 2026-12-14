@@ -1,5 +1,6 @@
-<!doctype html><html><head><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Candy Launcher v2 - 3D viewer</title>
+<!doctype html>
+<html><head><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Candy Launcher v4 - 3D viewer</title>
 <style>
 body{margin:0;background:#0d1117;color:#eee;font-family:system-ui,sans-serif;overflow:hidden}
 #hud{position:fixed;top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;z-index:5}
@@ -17,22 +18,20 @@ button.off{background:#3a4150}
 <input id=slider type=range min=0 max=100 value=0><span id=lbl>explode</span>
 <button id=spin class=off>&#8635; Spin</button>
 </div>
-<div id=info><b>Tap any part</b> to see what it does &middot; drag to spin &middot; pinch/scroll to zoom<span id=selbox></span><h4>Assembly</h4>
-1. Join plunger front + rear with the joint pin. 2. Slide the plunger into the barrel from the back, cup end first; drop candy in the muzzle on top of it. 3. Loop 2-3 #64 bands through the two lugs on top of the muzzle collar, stretch back, hook them in the cup's groove. 4. Sear pin (green) into the side hole of the rear cap, ramped tail facing back; small band from the top lug holds it locked. 5. Trigger (orange) on the pivot pin (red) into the mount hole; small band from the grip lug returns it. Pull the T handle back ~4 in until it clicks, then squeeze the trigger to fire.</div>
+<div id=info><b>Tap any part</b> to see what it does &middot; drag to spin &middot; pinch/scroll to zoom<span id=selbox></span><h4>Assembly (6 parts)</h4>
+1. Press the plunger front's rod socket onto the plunger rod's front end. 2. Slide the plunger into the barrel from the back, cup end first; drop candy in the muzzle on top of it. 3. Loop 2-3 #64 bands through the two lugs on the muzzle collar, stretch back, hook them in the cup's groove. 4. Seat the rear cap on the barrel's back - the key rib into the keyway, its slots line up with the rod's blades. 5. Bolt the sear arm to the cap's post with the pivot pin (flat head against the post). 6. Pull the T handle back 5.3 in - the rod's cross-bar drops into the arm's cradle and locks. Squeeze the paddle back to fire.</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 const PARTS=[
-["barrel_body",0x8fb8de,"The tube. 44mm bore so it takes gumballs and whole candy. Prints standing on its muzzle collar, 220mm tall. The collar holds the retainer lip and two band lugs on top."],
-["rear_frame",0xc9a8d8,"Back cap + vertical grip + trigger mount + guard, one piece. The cap has the sear hole that locks the plunger. Prints on its back, grip up."],
-["plunger_front",0xf0c987,"Rubber cup + front rod half, with the sear catch hole in the rod. The cup stops at the lip in the muzzle collar and the bands hook its groove."],
-["plunger_rear",0xf0c987,"Rear rod half + T handle. You pull this back to cock."],
-["joint_pin",0xe88b8b,"Joins the two plunger halves through their side holes."],
-["sear_pin",0x7fd4a8,"The lock. Snaps into the rod's hole when you pull back and holds it cocked. The trigger's pad rides up its ramp and pulls it out to fire."],
-["trigger_lever",0xf2a072,"The trigger. Hangs in front of the grip; squeeze it toward the grip and it releases the sear."],
-["pivot_pin",0xe88b8b,"Hinge pin the trigger swings on."]];
-const OFF=[[0,0,0],[0,0,90],[0,0,-60],[0,0,180],[0,90,0],[70,0,0],[70,-30,0],[80,-12,0]];
+["barrel",0x8fb8de,"The tube. 44mm bore for gumballs and whole candy, muzzle collar with the candy stop and two band lugs, and a foregrip up front. Prints standing on its collar, 220mm tall."],
+["rear_cap",0xc9a8d8,"Back cap + raked pistol grip with finger grooves + pivot post for the sear arm, one piece. The cap slides over the barrel's back: key rib into the keyway, slots for the rod's blades."],
+["plunger_front",0xf0c987,"Rubber cup + shoe + two guide blades. The blades ride the cap's slots so the rod can't twist. Bands hook in its groove behind the cup."],
+["plunger_rod",0xf0c987,"The rod with the T handle. Pull it back 5.3 in to cock; the cross-bar at its top drops into the sear arm's cradle."],
+["sear_arm",0xf2a072,"The trigger. A side lever on the pivot pin; its cradle catches the rod's cross-bar and holds it cocked. The bands can't move it - squeeze the paddle back and it swings the cradle out from under the bar."],
+["pivot_pin",0xe88b8b,"Hinge pin the sear arm swings on. Heads hold the arm and the cap's post together."]];
+const OFF=[[0,0,0],[0,0,95],[0,0,-65],[0,0,185],[85,-8,55],[95,-16,0]];
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0d1117);
 scene.fog=new THREE.Fog(0x0d1117,1400,3000);
 const cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,1,4000);cam.position.set(430,430,660);
@@ -47,15 +46,15 @@ PARTS.forEach(([n,c,desc],i)=>{
   loader.load('stl/'+n+'.stl',g=>{
     const mat=new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:.08});
     const m=new THREE.Mesh(g,mat);m.userData={name:n,desc:desc,off:OFF[i]};
-    if(n==='trigger_lever'){const p=new THREE.Object3D();p.position.set(30,-12,228);
-      m.position.set(-30,12,-228);p.add(m);group.add(p);pivot[n]=p;meshes[n]=m;}
+    if(n==='sear_arm'){const p=new THREE.Object3D();p.position.set(12,-16,240);
+      m.position.set(-12,16,-240);p.add(m);group.add(p);pivot[n]=p;meshes[n]=m;}
     else{group.add(m);meshes[n]=m;}
   });
   const L=document.createElement('div');L.className='plabel';L.textContent=n.replace('_',' ');document.body.appendChild(L);labels[i]=L;
 });
 const gumball=new THREE.Mesh(new THREE.SphereGeometry(11.5,24,18),new THREE.MeshStandardMaterial({color:0xff5f7a,roughness:.35}));
 gumball.visible=false;group.add(gumball);
-let explode=0,target=0,demoZ=0,searX=0,trigRot=0,ballZ=null;
+let explode=0,target=0,demoZ=0,searRot=0,ballZ=null;
 const slider=document.getElementById('slider');
 slider.oninput=()=>{target=slider.value/100;};
 document.getElementById('ex').onclick=()=>{target=1;slider.value=100;};
@@ -71,25 +70,24 @@ addEventListener('pointerdown',e=>{if(e.target.closest('button,input,#info'))ret
     document.getElementById('selbox').innerHTML='<h4 id=sel>'+m.userData.name+'</h4>'+m.userData.desc;}
 });
 let fireState=null,fireT0=0;
-document.getElementById('fire').onclick=()=>{target=0;slider.value=0;demoZ=0;searX=0;trigRot=0;
+document.getElementById('fire').onclick=()=>{target=0;slider.value=0;demoZ=0;searRot=0;
   fireState='cocking';fireT0=performance.now();gumball.visible=true;};
 const clamp01=t=>Math.max(0,Math.min(1,t));
 function loop(){requestAnimationFrame(loop);const now=performance.now();
-  if(fireState==='cocking'){const k=clamp01((now-fireT0)/300);demoZ=100*k*k;ballZ=14+demoZ;
+  if(fireState==='cocking'){const k=clamp01((now-fireT0)/350);demoZ=135*k*k;ballZ=14+demoZ*.55;
     if(k>=1){fireState='cocked';fireT0=now;}}
-  else if(fireState==='cocked'){const t=now-fireT0;const k=clamp01(t/130);
-    trigRot=.52*k;searX=9*k;ballZ=114;
+  else if(fireState==='cocked'){const t=now-fireT0;const k=clamp01(t/140);
+    searRot=-.35*k;ballZ=14+135*.55;
     if(k>=1){fireState='firing';fireT0=now;}}
   else if(fireState==='firing'){const k=clamp01((now-fireT0)/170);const e=k*k;
-    demoZ=100*(1-e);ballZ=14+demoZ;
+    demoZ=135*(1-e);ballZ=14+demoZ*.55;
     if(k>=1){fireState='flying';fireT0=now;}}
-  else if(fireState==='flying'){const k=clamp01((now-fireT0)/520);ballZ=114-580*k;
-    if(k>=1){fireState=null;ballZ=null;gumball.visible=false;trigRot=0;searX=0;demoZ=0;}}
+  else if(fireState==='flying'){const k=clamp01((now-fireT0)/520);ballZ=88-580*k;
+    if(k>=1){fireState=null;ballZ=null;gumball.visible=false;searRot=0;demoZ=0;}}
   explode+=(target-explode)*.12;
   PARTS.forEach(([n],i)=>{const m=meshes[n];if(!m)return;const o=OFF[i];
-    if(n==='trigger_lever'){const p=pivot[n];p.position.set(30+o[0]*explode,-12+o[1]*explode,228+o[2]*explode);p.rotation.x=trigRot;}
-    else if(n==='sear_pin'){m.position.set(o[0]*explode+searX,o[1]*explode,o[2]*explode);}
-    else if(n==='plunger_front'||n==='plunger_rear'||n==='joint_pin'){m.position.set(o[0]*explode,o[1]*explode,o[2]*explode+demoZ);}
+    if(n==='sear_arm'){const p=pivot[n];p.position.set(12+o[0]*explode,-16+o[1]*explode,240+o[2]*explode);p.rotation.x=searRot;}
+    else if(n==='plunger_front'||n==='plunger_rod'||n==='pivot_pin'&&false){m.position.set(o[0]*explode,o[1]*explode,o[2]*explode+demoZ);}
     else m.position.set(o[0]*explode,o[1]*explode,o[2]*explode);});
   if(ballZ!==null)gumball.position.set(0,0,ballZ);
   PARTS.forEach(([n],i)=>{const m=meshes[n];if(!m)return;const L=labels[i];

@@ -7,15 +7,14 @@ button{background:#2a6df0;color:#fff;border:0;border-radius:8px;padding:10px 14p
 button.off{background:#3a4150}
 #slider{flex:1;min-width:140px;accent-color:#2a6df0}
 #lbl{font-size:13px;opacity:.8}
-.plabel{position:fixed;z-index:4;pointer-events:none;background:rgba(13,17,23,.85);border:1px solid #3a4150;border-radius:6px;padding:3px 8px;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .2s}
+.plabel{position:fixed;z-index:4;pointer-events:none;background:rgba(13,17,23,.85);border:1px solid #3a4150;border-radius:6px;padding:3px 8px;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .25s}
 #info{position:fixed;left:10px;bottom:10px;right:10px;background:rgba(13,17,23,.8);border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.45;max-height:32vh;overflow:auto;z-index:5}
-#info b{color:#8fb8de} h4{margin:6px 0 4px;color:#f2a072} #sel{color:#ffd27f;font-weight:600}
+#info b{color:#8fb8de} h4{margin:6px 0 4px;color:#f2a072} #sel{color:#ffd27f}
 </style></head><body>
 <div id=hud>
 <button id=fire>&#9654; Fire demo</button>
 <button id=ex>Exploded</button><button id=re>Assembled</button>
-<input id=slider type=range min=0 max=100 value=0>
-<span id=lbl>explode</span>
+<input id=slider type=range min=0 max=100 value=0><span id=lbl>explode</span>
 <button id=spin class=off>&#8635; Spin</button>
 </div>
 <div id=info><b>Tap any part</b> to see what it does &middot; drag to spin &middot; pinch/scroll to zoom<span id=selbox></span><h4>Assembly</h4>
@@ -25,93 +24,79 @@ button.off{background:#3a4150}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 const PARTS=[
-["barrel_body",0x8fb8de,"The tube. 44mm bore so it takes gumballs and whole candy. Prints standing on its muzzle collar, 220mm tall. The collar at the muzzle holds the retainer lip and two band lugs on top."],
-["rear_frame",0xc9a8d8,"Back cap + vertical grip + trigger mount + guard, all one piece. The cap has the sear hole that locks the plunger. Prints on its back, grip up."],
+["barrel_body",0x8fb8de,"The tube. 44mm bore so it takes gumballs and whole candy. Prints standing on its muzzle collar, 220mm tall. The collar holds the retainer lip and two band lugs on top."],
+["rear_frame",0xc9a8d8,"Back cap + vertical grip + trigger mount + guard, one piece. The cap has the sear hole that locks the plunger. Prints on its back, grip up."],
 ["plunger_front",0xf0c987,"Rubber cup + front rod half, with the sear catch hole in the rod. The cup stops at the lip in the muzzle collar and the bands hook its groove."],
 ["plunger_rear",0xf0c987,"Rear rod half + T handle. You pull this back to cock."],
 ["joint_pin",0xe88b8b,"Joins the two plunger halves through their side holes."],
-["sear_pin",0x7fd4a8,"The lock. Snaps into the rod's hole when you pull back, holds it cocked. The trigger's pad rides up its ramp and pulls it out to fire."],
+["sear_pin",0x7fd4a8,"The lock. Snaps into the rod's hole when you pull back and holds it cocked. The trigger's pad rides up its ramp and pulls it out to fire."],
 ["trigger_lever",0xf2a072,"The trigger. Hangs in front of the grip; squeeze it toward the grip and it releases the sear."],
 ["pivot_pin",0xe88b8b,"Hinge pin the trigger swings on."]];
+const OFF=[[0,0,0],[0,0,90],[0,0,-60],[0,0,180],[0,90,0],[70,0,0],[70,-30,0],[80,-12,0]];
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0d1117);
-scene.fog=new THREE.Fog(0x0d1117,1200,2600);
-const cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,1,4000);cam.position.set(420,420,640);
+scene.fog=new THREE.Fog(0x0d1117,1400,3000);
+const cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,1,4000);cam.position.set(430,430,660);
 const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(Math.min(devicePixelRatio,2));document.body.appendChild(ren.domElement);
-scene.add(new THREE.HemisphereLight(0xbfd4ff,0x30241a,.75));
+scene.add(new THREE.HemisphereLight(0xbfd4ff,0x30241a,.8));
 const d1=new THREE.DirectionalLight(0xffffff,.85);d1.position.set(400,700,500);scene.add(d1);
 const d2=new THREE.DirectionalLight(0x8899ff,.3);d2.position.set(-500,200,-400);scene.add(d2);
 const ctl=new THREE.OrbitControls(cam,ren.domElement);ctl.target.set(0,190,0);ctl.enableDamping=true;
 const group=new THREE.Group();group.rotation.x=-Math.PI/2;scene.add(group);
-const loader=new THREE.STLLoader();const meshes={};const pivots={};const labels=[];
+const loader=new THREE.STLLoader();const meshes={};const pivot={};const labels=[];
 PARTS.forEach(([n,c,desc],i)=>{
-  const mat=new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:.1});
   loader.load('stl/'+n+'.stl',g=>{
-    const m=new THREE.Mesh(g,mat);m.userData={name:n,desc:desc,off:OFF[i],base:new THREE.Vector3()};group.add(m);meshes[n]=m;
-    if(n==='trigger_lever'){const p=new THREE.Object3D();p.position.set(30,-12,228);p.add(m);m.position.set(-30,12,-228);group.add(p);pivots[n]=p;}
+    const mat=new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:.08});
+    const m=new THREE.Mesh(g,mat);m.userData={name:n,desc:desc,off:OFF[i]};
+    if(n==='trigger_lever'){const p=new THREE.Object3D();p.position.set(30,-12,228);
+      m.position.set(-30,12,-228);p.add(m);group.add(p);pivot[n]=p;meshes[n]=m;}
+    else{group.add(m);meshes[n]=m;}
   });
+  const L=document.createElement('div');L.className='plabel';L.textContent=n.replace('_',' ');document.body.appendChild(L);labels[i]=L;
 });
-const OFF=[[0,0,0],[0,0,90],[0,0,-60],[0,0,180],[0,90,0],[70,0,0],[70,-30,0],[80,-12,0]];
-let explode=0, target=0;
+const gumball=new THREE.Mesh(new THREE.SphereGeometry(11.5,24,18),new THREE.MeshStandardMaterial({color:0xff5f7a,roughness:.35}));
+gumball.visible=false;group.add(gumball);
+let explode=0,target=0,demoZ=0,searX=0,trigRot=0,ballZ=null;
 const slider=document.getElementById('slider');
 slider.oninput=()=>{target=slider.value/100;};
 document.getElementById('ex').onclick=()=>{target=1;slider.value=100;};
 document.getElementById('re').onclick=()=>{target=0;slider.value=0;};
 let spin=false;const spinBtn=document.getElementById('spin');
 spinBtn.onclick=()=>{spin=!spin;ctl.autoRotate=spin;ctl.autoRotateSpeed=2.2;spinBtn.classList.toggle('off',!spin);};
-// selection
 const ray=new THREE.Raycaster();const mouse=new THREE.Vector2();let selName=null;
 addEventListener('pointerdown',e=>{if(e.target.closest('button,input,#info'))return;
   mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mouse,cam);
   const hits=ray.intersectObjects(Object.values(meshes));
   if(hits.length){const m=hits[0].object;if(selName&&meshes[selName])meshes[selName].material.emissive.setHex(0);
-    selName=m.userData.name;m.material.emissive.setHex(0x222211);
+    selName=m.userData.name;m.material.emissive.setHex(0x2a2408);
     document.getElementById('selbox').innerHTML='<h4 id=sel>'+m.userData.name+'</h4>'+m.userData.desc;}
 });
-// fire demo
-const gumballGeo=new THREE.SphereGeometry(11.5,24,18);const gumball=new THREE.Mesh(gumballGeo,new THREE.MeshStandardMaterial({color:0xff5f7a,roughness:.35}));
-group.add(gumball);gumball.visible=false;
-let fireT=null, cockedAt=0;
-document.getElementById('fire').onclick=()=>{target=0;slider.value=0;explode=0;apply();
-  cockedAt=performance.now();fireT='cocking';gumball.visible=true;};
-function apply(){PARTS.forEach(([n],i)=>{const m=meshes[n];if(!m)return;const o=OFF[i];
-  if(n==='trigger_lever'){pivots[n].position.set(30+pivots[n].userData.ex*0+o[0],-12+o[1],228+o[2]);}
-  m.position.set(o[0],o[1],o[2]);});}
-const clock=new THREE.Clock();
-function ease(t){return t*t;}
+let fireState=null,fireT0=0;
+document.getElementById('fire').onclick=()=>{target=0;slider.value=0;demoZ=0;searX=0;trigRot=0;
+  fireState='cocking';fireT0=performance.now();gumball.visible=true;};
+const clamp01=t=>Math.max(0,Math.min(1,t));
 function loop(){requestAnimationFrame(loop);const now=performance.now();
+  if(fireState==='cocking'){const k=clamp01((now-fireT0)/300);demoZ=100*k*k;ballZ=14+demoZ;
+    if(k>=1){fireState='cocked';fireT0=now;}}
+  else if(fireState==='cocked'){const t=now-fireT0;const k=clamp01(t/130);
+    trigRot=.52*k;searX=9*k;ballZ=114;
+    if(k>=1){fireState='firing';fireT0=now;}}
+  else if(fireState==='firing'){const k=clamp01((now-fireT0)/170);const e=k*k;
+    demoZ=100*(1-e);ballZ=14+demoZ;
+    if(k>=1){fireState='flying';fireT0=now;}}
+  else if(fireState==='flying'){const k=clamp01((now-fireT0)/520);ballZ=114-580*k;
+    if(k>=1){fireState=null;ballZ=null;gumball.visible=false;trigRot=0;searX=0;demoZ=0;}}
   explode+=(target-explode)*.12;
   PARTS.forEach(([n],i)=>{const m=meshes[n];if(!m)return;const o=OFF[i];
-    if(n==='trigger_lever'){pivots[n].position.set(30+o[0]*explode,-12+o[1]*explode,228+o[2]*explode);
-      m.position.set(-o[0]*explode,12*0-o[1]*explode*0,-(o[2])*explode*0);
-      m.position.set(-pivots[n].position.x,-pivots[n].position.y+0,-pivots[n].position.z);}
+    if(n==='trigger_lever'){const p=pivot[n];p.position.set(30+o[0]*explode,-12+o[1]*explode,228+o[2]*explode);p.rotation.x=trigRot;}
+    else if(n==='sear_pin'){m.position.set(o[0]*explode+searX,o[1]*explode,o[2]*explode);}
+    else if(n==='plunger_front'||n==='plunger_rear'||n==='joint_pin'){m.position.set(o[0]*explode,o[1]*explode,o[2]*explode+demoZ);}
     else m.position.set(o[0]*explode,o[1]*explode,o[2]*explode);});
-  // fire demo animation
-  if(fireT==='cocking'){if(now-cockedAt>250){fireT='cocked';fireT0=now;
-    ['plunger_front','plunger_rear','joint_pin'].forEach(n=>{const m=meshes[n];if(m)m.position.z+=100;});
-    gumball.position.set(0,0,214);}}
-  else if(fireT==='cocked'){const t=now-fireT0;
-    const trig=pivots['trigger_lever'];if(trig)trig.rotation.x=Math.min(t/120,1)*.52;
-    const sp=meshes['sear_pin'];if(sp)sp.position.x=OFF[5][0]+Math.min(t/120,1)*9;
-    if(t>=130){fireT='firing';fireT0=now;}}
-  else if(fireT==='firing'){const t=now-fireT0;
-    const k=Math.min(t/160,1),e=k*k;
-    ['plunger_front','plunger_rear','joint_pin'].forEach(n=>{const m=meshes[n];if(m)m.position.z=OFF?m.position.z-100*e/1:0;});
-    // simpler: recompute from base
-    ['plunger_front','plunger_rear','joint_pin'].forEach((n,i)=>{const m=meshes[n];if(m)m.position.z=(n==='plunger_rear'?180: n==='joint_pin'?0: -60)+100*(1-e);});
-    gumball.position.z=214-100*e;
-    if(k>=1){fireT='flying';fireT0=now;}}
-  else if(fireT==='flying'){const t=now-fireT0;const k=Math.min(t/500,1);
-    gumball.position.z=114-460*k;
-    if(k>=1){fireT=null;gumball.visible=false;const trig=pivots['trigger_lever'];if(trig)trig.rotation.x=0;
-      const sp=meshes['sear_pin'];if(sp)sp.position.x=OFF[5][0];}}
-  // labels
-  labels.length&&0;
-  PARTS.forEach(([n],i)=>{const m=meshes[n];if(!m)return;let L=labels[i];
-    if(!L){L=document.createElement('div');L.className='plabel';L.textContent=n.replace('_',' ');document.body.appendChild(L);labels[i]=L;}
-    const v=new THREE.Vector3();m.getWorldPosition(v);v.y+=m.userData.labelY||12;v.project(cam);
-    const vis=explode>.25&&n!=='barrel_body';
+  if(ballZ!==null)gumball.position.set(0,0,ballZ);
+  PARTS.forEach(([n],i)=>{const m=meshes[n];if(!m)return;const L=labels[i];
+    const v=new THREE.Vector3();m.getWorldPosition(v);v.y+=14;v.project(cam);
+    const vis=explode>.25;
     L.style.opacity=vis?1:0;
     if(vis){L.style.left=(v.x*.5+.5)*innerWidth+'px';L.style.top=(-v.y*.5+.5)*innerHeight+'px';}});
   ctl.update();ren.render(scene,cam);}
-apply();loop();
+loop();
 </script></body></html>

@@ -19,7 +19,7 @@ button.off{background:#3a4150}
 <button id=spin class=off>&#8635; Spin</button>
 </div>
 <div id=info><b>Tap any part</b> to see what it does &middot; drag to spin &middot; pinch/scroll to zoom<span id=selbox></span><h4>Assembly (7 parts)</h4>
-1. Glue the two barrel halves face to face and tap the 6 dowels through the aligned holes. 2. Press the cup onto the rod's tenon and tap the joint pin through (glue). 3. Drop the plunger in from the muzzle, cup first, push it back - the rod slides out through the back plate's hole. 4. Glue the rear frame onto the barrel's open back end. 5. Seat the trigger in the grip with the pivot pin and loop a small rubber band on the two little pegs (return spring). 6. Hook 2-3 size-107 rubber bands on each muzzle peg, stretch back along the outside and seat them in the T handle's grooves. 7. Cock: pull the T handle until it clicks. Fire: squeeze the trigger. Candy stays in the wrapper - the 50mm bore takes bars, Reese's and fun-size bags; snap in the muzzle sleeve for small stuff.
+1. Glue the two barrel halves face to face and tap the 6 dowels through the aligned holes. 2. Press the cup onto the rod's tenon and tap the joint pin through (glue). 3. Drop the plunger in from the muzzle, cup first, push it back - the rod slides out through the back plate's hole. 4. Glue the rear frame onto the barrel's open back end. 5. Seat the trigger in the grip with the pivot pin and loop a small rubber band on the two little pegs (return spring). 6. Hook 2-3 size-107 rubber bands on each muzzle peg, stretch back along the outside and seat them in the T handle's grooves. 7. Cock: pull the T handle until it clicks. Fire: squeeze the trigger. Candy stays in the wrapper - the 50mm bore takes bars, Reese's and fun-size bags; snap in the muzzle sleeve for small stuff.</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -87,8 +87,17 @@ function loop(){requestAnimationFrame(loop);const now=performance.now();
   else if(fireState==='flying'){const k=clamp01((now-fireT0)/520);ballZ=-116-1500*k;
     if(k>=1){fireState=null;ballZ=null;gumball.visible=false;searRot=0;demoZ=0;}}
   explode+=(target-explode)*.12;
-  PARTS.forEach(([n],i)=>{const m=meshes[n];if(!m)return;const o=OFF[i];
-    if(n==='trigger_sear'){const p=pivot[n];p.position.set(o[0]*explode,-22+o[1]*explode,85+o[2]*explode);p.rotation.x=searRot;}
+  PARTS.forEach((p,i)=>{const n=p[0],m=meshes[n];if(!m)return;const o=OFF[i];
+    if(n==='trigger_sear'){const pv=pivot[n];pv.position.set(o[0]*explode,-22+o[1]*explode,85+o[2]*explode);pv.rotation.x=searRot;}
     else if(n==='plunger_rod'||n==='plunger_cup'){m.position.set(o[0]*explode,o[1]*explode,o[2]*explode+demoZ);}
     else m.position.set(o[0]*explode,o[1]*explode,o[2]*explode);});
- 
+  const v=new THREE.Vector3();
+  PARTS.forEach((p,i)=>{const m=meshes[p[0]];const L=labels[i];if(!m||!L)return;
+    m.getWorldPosition(v);v.project(cam);
+    L.style.left=(v.x*.5+.5)*innerWidth+'px';L.style.top=(-v.y*.5+.5)*innerHeight+'px';
+    L.style.opacity=(explode>.25&&v.z<1)?1:0;});
+  if(ballZ!==null)gumball.position.set(0,0,ballZ);
+  ctl.update();ren.render(scene,cam);}
+loop();
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight);});
+</script></body></html>

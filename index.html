@@ -19,7 +19,7 @@ button.off{background:#3a4150}
 <button id=spin class=off>&#8635; Spin</button>
 </div>
 <div id=info><b>Tap any part</b> to see what it does &middot; drag to spin &middot; pinch/scroll to zoom<span id=selbox></span><h4>Assembly (7 parts)</h4>
-1. Glue the two barrel halves face to face and tap the 6 dowels through the aligned holes. 2. Press the cup onto the rod's tenon and tap the joint pin through (glue). 3. Drop the plunger in from the muzzle, cup first, push it back - the rod slides out through the back plate's hole. 4. Glue the rear frame onto the barrel's open back end. 5. Seat the trigger in the grip with the pivot pin and loop a small rubber band on the two little pegs (return spring). 6. Hook 2-3 size-107 rubber bands on each muzzle peg, stretch back along the outside and seat them in the T handle's grooves. 7. Cock: pull the T handle until it clicks. Fire: squeeze the trigger. Candy stays in the wrapper - the 50mm bore takes bars, Reese's and fun-size bags; snap in the muzzle sleeve for small stuff.</div>
+1. Glue the two barrel halves face to face and tap the 6 dowels through the aligned holes. 2. Press the cup onto the rod's tenon and tap the joint pin through (glue) - that pin is the lock that keeps the cup on the rod. 3. Drop the plunger in from the muzzle, cup first, push it back - the rod slides out through the back plate's hole. 4. Glue the rear frame onto the barrel's open back end. 5. Seat the trigger in the grip and tap the pivot pin through - that pin is the trigger's hinge - then loop a small rubber band on the two little pegs (return spring). 6. Hook 2-3 size-107 rubber bands on each muzzle peg, stretch back along the outside and seat them in the T handle's grooves. 7. Cock: pull the T handle until it clicks. Fire: squeeze the trigger. Candy stays in the wrapper - the 50mm bore takes bars, Reese's and fun-size bags; snap in the muzzle sleeve for small stuff.</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -32,7 +32,7 @@ const PARTS=[
 ["plunger_rod","plunger_rod",0xf0c987,"Rod + T handle, printed flat. The T handle has band grooves on each side where the power bands seat, and the notch near the front is what the trigger catches. Pull it back 5.7 in to cock."],
 ["plunger_cup","plunger_cup",0xf0c987,"The piston: rubber-tipped sealing lip rides the 50mm bore and pushes the candy out. Presses onto the rod's tenon and locks with the joint pin."],
 ["muzzle_insert","muzzle_insert",0xe88b8b,"Optional snap-in sleeve with a 32mm hole for small or loose candy - a handful loads as one shot. Pull it out by the lip for the big stuff."],
-["pins","pins",0xe88b8b,"Six barrel dowels, the trigger pivot pin and the cup joint pin, all in one file."]];
+["pins","pins",0xe88b8b,"The pins. Eight small printed pins, all in this one file, and each one is a lock for a joint: six short dowels slide through the barrel walls to line the two halves up dead straight when you glue them (the dowels carry the launch load, so the glue line is never the weak spot), one pivot pin is the hinge the trigger swings on inside the grip, and one joint pin locks the piston cup onto the rod so it can never pop off under load. Nothing in the build relies on glue alone."]];
 const OFF=[[0,-60,25],[0,60,25],[0,-15,80],[0,-45,120],[0,30,0],[0,45,0],[0,60,0],[-90,55,60]];
 const BASE=[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,36,0],[0,65,0],[0,211,0],[55,60,0]];
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0d1117);
@@ -75,19 +75,23 @@ addEventListener('pointerdown',e=>{if(e.target.closest('button,input,#info'))ret
     document.getElementById('selbox').innerHTML='<h4 id=sel>'+m.userData.name+'</h4>'+m.userData.desc;}
 });
 let fireState=null,fireT0=0;
-document.getElementById('fire').onclick=()=>{target=0;slider.value=0;demoD=0;searRot=0;
+document.getElementById('fire').onclick=()=>{target=0;slider.value=0;demoD=0;searRot=0;ballZ=null;
   fireState='cocking';fireT0=performance.now();gumball.visible=true;};
 const clamp01=t=>Math.max(0,Math.min(1,t));
 function loop(){requestAnimationFrame(loop);const now=performance.now();
-  if(fireState==='aiming'){ballZ=115;
-    if(now-fireT0>250){fireState='firing';fireT0=now;}}
-  else if(fireState==='firing'){const k=clamp01((now-fireT0)/200);searRot=.44*k;demoD=144*k;ballZ=115+demoD;
+  if(fireState==='cocking'){const k=clamp01((now-fireT0)/700);const e=k*(2-k);
+    demoD=-144*e;ballZ=115;searRot=0;
+    if(k>=1){fireState='aiming';fireT0=now;}}
+  else if(fireState==='aiming'){ballZ=115;
+    if(now-fireT0>450){fireState='squeeze';fireT0=now;}}
+  else if(fireState==='squeeze'){const k=clamp01((now-fireT0)/170);searRot=.44*k;demoD=-144*(1-k);
+    ballZ=115+140*k*k;
     if(k>=1){fireState='flying';fireT0=now;}}
-  else if(fireState==='flying'){const k=clamp01((now-fireT0)/520);ballZ=259+1500*k;
-    if(k>=1){fireState='recock';fireT0=now;gumball.visible=false;ballZ=null;}}
-  else if(fireState==='recock'){const t=now-fireT0;const k=clamp01(t/900);const e=k*k;
-    demoD=144*(1-e);searRot=.44*(1-e);
-    if(k>=1){fireState=null;demoD=0;searRot=0;}}
+  else if(fireState==='flying'){const k=clamp01((now-fireT0)/850);const e=k*k*(3-2*k);
+    ballZ=255+1250*e;demoD=0;
+    if(k>=1){fireState='recock';fireT0=now;}}
+  else if(fireState==='recock'){const t=now-fireT0;
+    if(t>250){gumball.visible=false;ballZ=null;fireState=null;demoD=0;searRot=0;}}
   explode+=(target-explode)*.12;
   PARTS.forEach((p,i)=>{const n=p[0],m=meshes[n];if(!m)return;const o=OFF[i],b=BASE[i];
     if(n==='trigger_sear'){const pv=pivot[n];pv.position.set(b[0]+o[0]*explode,b[1]+o[1]*explode,b[2]+o[2]*explode);pv.rotation.x=searRot;}

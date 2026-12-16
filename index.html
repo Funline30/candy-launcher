@@ -34,7 +34,7 @@ const PARTS=[
 ["muzzle_insert","muzzle_insert",0xe88b8b,"Optional snap-in sleeve with a 32mm hole for small or loose candy - a handful loads as one shot. Pull it out by the lip for the big stuff."],
 ["pins","pins",0xe88b8b,"Six barrel dowels, the trigger pivot pin and the cup joint pin, all in one file."]];
 const OFF=[[0,-60,25],[0,60,25],[0,-15,80],[0,-45,120],[0,30,0],[0,45,0],[0,60,0],[-90,55,60]];
-const BASE=[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,-180],[0,0,-209],[0,0,-220],[60,-10,-30]];
+const BASE=[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,-36],[0,0,-65],[0,0,-220],[55,5,-50]];
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0d1117);
 scene.fog=new THREE.Fog(0x0d1117,1400,3000);
 const cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,1,4000);cam.position.set(660,500,640);
@@ -49,6 +49,8 @@ PARTS.forEach(([n,f,c,desc],i)=>{
   loader.load('stl/'+f+'.stl',g=>{
     const mat=new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:.08});
     const m=new THREE.Mesh(g,mat);m.userData={name:n,desc:desc,off:OFF[i],base:BASE[i]};
+    if(n==='barrel_upper')m.rotation.y=Math.PI;
+    if(n==='plunger_rod')m.rotation.x=Math.PI;
     if(n==='trigger_sear'){const p=new THREE.Object3D();p.position.set(0,-22,85);
       p.add(m);group.add(p);pivot[n]=p;meshes[n]=m;}
     else{group.add(m);meshes[n]=m;}
@@ -57,7 +59,7 @@ PARTS.forEach(([n,f,c,desc],i)=>{
 });
 const gumball=new THREE.Mesh(new THREE.SphereGeometry(16,24,18),new THREE.MeshStandardMaterial({color:0xff5f7a,roughness:.35}));
 gumball.visible=false;group.add(gumball);
-let explode=0,target=0,demoZ=0,searRot=0,ballZ=null;
+let explode=0,target=0,demoD=0,searRot=0,ballZ=null;
 const slider=document.getElementById('slider');
 slider.oninput=()=>{target=slider.value/100;};
 document.getElementById('ex').onclick=()=>{target=1;slider.value=100;};
@@ -73,23 +75,23 @@ addEventListener('pointerdown',e=>{if(e.target.closest('button,input,#info'))ret
     document.getElementById('selbox').innerHTML='<h4 id=sel>'+m.userData.name+'</h4>'+m.userData.desc;}
 });
 let fireState=null,fireT0=0;
-document.getElementById('fire').onclick=()=>{target=0;slider.value=0;demoZ=0;searRot=0;
+document.getElementById('fire').onclick=()=>{target=0;slider.value=0;demoD=0;searRot=0;
   fireState='cocking';fireT0=performance.now();gumball.visible=true;};
 const clamp01=t=>Math.max(0,Math.min(1,t));
 function loop(){requestAnimationFrame(loop);const now=performance.now();
-  if(fireState==='aiming'){ballZ=-260;
+  if(fireState==='aiming'){ballZ=-115;
     if(now-fireT0>250){fireState='firing';fireT0=now;}}
-  else if(fireState==='firing'){const k=clamp01((now-fireT0)/200);searRot=.44*k;demoZ=144*k;ballZ=-260+demoZ;
+  else if(fireState==='firing'){const k=clamp01((now-fireT0)/200);searRot=.44*k;demoD=144*k;ballZ=-115-demoD;
     if(k>=1){fireState='flying';fireT0=now;}}
-  else if(fireState==='flying'){const k=clamp01((now-fireT0)/520);ballZ=-116-1500*k;
+  else if(fireState==='flying'){const k=clamp01((now-fireT0)/520);ballZ=-259-1500*k;
     if(k>=1){fireState='recock';fireT0=now;gumball.visible=false;ballZ=null;}}
   else if(fireState==='recock'){const t=now-fireT0;const k=clamp01(t/900);const e=k*k;
-    demoZ=144*(1-e);searRot=.44*(1-e);
-    if(k>=1){fireState=null;demoZ=0;searRot=0;}}
+    demoD=144*(1-e);searRot=.44*(1-e);
+    if(k>=1){fireState=null;demoD=0;searRot=0;}}
   explode+=(target-explode)*.12;
   PARTS.forEach((p,i)=>{const n=p[0],m=meshes[n];if(!m)return;const o=OFF[i],b=BASE[i];
     if(n==='trigger_sear'){const pv=pivot[n];pv.position.set(b[0]+o[0]*explode,b[1]+o[1]*explode,b[2]+o[2]*explode);pv.rotation.x=searRot;}
-    else if(n==='plunger_rod'||n==='plunger_cup'){m.position.set(b[0]+o[0]*explode,b[1]+o[1]*explode,b[2]+o[2]*explode+demoZ);}
+    else if(n==='plunger_rod'||n==='plunger_cup'){m.position.set(b[0]+o[0]*explode,b[1]+o[1]*explode,b[2]-demoD+o[2]*explode);}
     else m.position.set(b[0]+o[0]*explode,b[1]+o[1]*explode,b[2]+o[2]*explode);});
   const v=new THREE.Vector3();
   PARTS.forEach((p,i)=>{const m=meshes[p[0]];const L=labels[i];if(!m||!L)return;

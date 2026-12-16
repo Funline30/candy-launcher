@@ -34,7 +34,7 @@ const PARTS=[
 ["muzzle_insert","muzzle_insert",0xe88b8b,"Optional snap-in sleeve with a 32mm hole for small or loose candy - a handful loads as one shot. Pull it out by the lip for the big stuff."],
 ["pins","pins",0xe88b8b,"Six barrel dowels, the trigger pivot pin and the cup joint pin, all in one file."]];
 const OFF=[[0,-60,25],[0,60,25],[0,-15,80],[0,-45,120],[0,30,0],[0,45,0],[0,60,0],[-90,55,60]];
-const BASE=[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,-36],[0,0,-65],[0,0,-220],[55,5,-50]];
+const BASE=[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,36],[0,0,65],[0,0,211],[55,5,-50]];
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0d1117);
 scene.fog=new THREE.Fog(0x0d1117,1400,3000);
 const cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,1,4000);cam.position.set(660,500,640);
@@ -91,7 +91,7 @@ function loop(){requestAnimationFrame(loop);const now=performance.now();
   explode+=(target-explode)*.12;
   PARTS.forEach((p,i)=>{const n=p[0],m=meshes[n];if(!m)return;const o=OFF[i],b=BASE[i];
     if(n==='trigger_sear'){const pv=pivot[n];pv.position.set(b[0]+o[0]*explode,b[1]+o[1]*explode,b[2]+o[2]*explode);pv.rotation.x=searRot;}
-    else if(n==='plunger_rod'||n==='plunger_cup'){m.position.set(b[0]+o[0]*explode,b[1]+o[1]*explode,b[2]-demoD+o[2]*explode);}
+    else if(n==='plunger_rod'||n==='plunger_cup'){m.position.set(b[0]+o[0]*explode,b[1]+o[1]*explode,b[2]+demoD+o[2]*explode);}
     else m.position.set(b[0]+o[0]*explode,b[1]+o[1]*explode,b[2]+o[2]*explode);});
   const v=new THREE.Vector3();
   PARTS.forEach((p,i)=>{const m=meshes[p[0]];const L=labels[i];if(!m||!L)return;

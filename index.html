@@ -27,12 +27,12 @@ button.off{background:#3a4150}
 const PARTS=[
 ["barrel_lower","barrel_half",0x8fb8de,"Half of the 50mm-bore tube with glue flanges, alignment dowel holes, the muzzle collar and the band pegs on its side. Print two, glue face to face - the whole barrel is one part printed twice, lying flat, no supports."],
 ["barrel_upper","barrel_half",0x8fb8de,"The second barrel half, flipped over when you glue it on. Its extra pegs end up on top as spares."],
-["rear_frame",0xc9a8d8,"Back plate + raked pistol grip + trigger housing, one flat part. The rod slides through its channel; the big opening in the middle is where the trigger lever lives. Glues onto the barrel's open back end."],
-["trigger_sear",0xf2a072,"The trigger. One lever on the pivot pin: the nose up top catches the rod's notch and the band load wedges it tighter (it can't slip), the pad down low is what your finger pulls. Squeeze it back and the nose drops out of the notch."],
-["plunger_rod",0xf0c987,"Rod + T handle, printed flat. The T handle has band grooves on each side where the power bands seat, and the notch near the front is what the trigger catches. Pull it back 5.7 in to cock."],
-["plunger_cup",0xf0c987,"The piston: rubber-tipped sealing lip rides the 50mm bore and pushes the candy out. Presses onto the rod's tenon and locks with the joint pin."],
-["muzzle_insert",0xe88b8b,"Optional snap-in sleeve with a 32mm hole for small or loose candy - a handful loads as one shot. Pull it out by the lip for the big stuff."],
-["pins",0xe88b8b,"Six barrel dowels, the trigger pivot pin and the cup joint pin, all in one file."]];
+["rear_frame","rear_frame",0xc9a8d8,"Back plate + raked pistol grip + trigger housing, one flat part. The rod slides through its channel; the big opening in the middle is where the trigger lever lives. Glues onto the barrel's open back end."],
+["trigger_sear","trigger_sear",0xf2a072,"The trigger. One lever on the pivot pin: the nose up top catches the rod's notch and the band load wedges it tighter (it can't slip), the pad down low is what your finger pulls. Squeeze it back and the nose drops out of the notch."],
+["plunger_rod","plunger_rod",0xf0c987,"Rod + T handle, printed flat. The T handle has band grooves on each side where the power bands seat, and the notch near the front is what the trigger catches. Pull it back 5.7 in to cock."],
+["plunger_cup","plunger_cup",0xf0c987,"The piston: rubber-tipped sealing lip rides the 50mm bore and pushes the candy out. Presses onto the rod's tenon and locks with the joint pin."],
+["muzzle_insert","muzzle_insert",0xe88b8b,"Optional snap-in sleeve with a 32mm hole for small or loose candy - a handful loads as one shot. Pull it out by the lip for the big stuff."],
+["pins","pins",0xe88b8b,"Six barrel dowels, the trigger pivot pin and the cup joint pin, all in one file."]];
 const OFF=[[0,-60,25],[0,60,25],[0,-15,80],[0,-45,120],[0,30,-180],[0,45,-60],[0,60,-110],[-90,55,60]];
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0d1117);
 scene.fog=new THREE.Fog(0x0d1117,1400,3000);

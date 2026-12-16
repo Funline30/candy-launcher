@@ -36,7 +36,7 @@ const PARTS=[
 const OFF=[[0,-60,25],[0,60,25],[0,-15,80],[0,-45,120],[0,30,-180],[0,45,-60],[0,60,-110],[-90,55,60]];
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0d1117);
 scene.fog=new THREE.Fog(0x0d1117,1400,3000);
-const cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,1,4000);cam.position.set(520,380,480);
+const cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,1,4000);cam.position.set(660,500,640);
 const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(Math.min(devicePixelRatio,2));document.body.appendChild(ren.domElement);
 scene.add(new THREE.HemisphereLight(0xbfd4ff,0x30241a,.8));
 const d1=new THREE.DirectionalLight(0xffffff,.85);d1.position.set(400,700,500);scene.add(d1);
